@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- SKILL.md gains the sections the SkillEvaluator checks for: Purpose, Examples, Prerequisites, Instructions, Limitations and Troubleshooting. The steps move under Instructions as `###` headings. No behaviour changes.
+
 ## 0.2.0
 
 - New Pass 3 writes `materials.md`: laws, effects, mental models, principles, rules of thumb and named frameworks (scored 0-4 on four signals, items scoring 3 or more kept, the rest on an `Also mentioned` line), and a Further reading section for books, shows, people and tools. Items already in Key terms are left out.
