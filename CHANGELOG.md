@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.2.0
+
+- New Pass 3 writes `materials.md`: laws, effects, mental models, principles, rules of thumb and named frameworks (scored 0-4 on four signals, items scoring 3 or more kept, the rest on an `Also mentioned` line), and a Further reading section for books, shows, people and tools. Items already in Key terms are left out.
+- Topics file: key terms carry refs, key points bearing on the focus end with ★, the header shows `N min read`, quotes sit in one blockquote, and the Further reading section comes last. The format is markdownlint-clean.
+- Naming: the work folder and topics file are `<show> - <date> - <guests> - <title>` (`references/naming.md`). Dates are `YYYY-MM-DD` everywhere.
+- Long episodes run Pass 3 per part as collect-only and apply the filter once at the merge. Step 8 splits its checks into before and after writing.
+- Eval graders match `topics.md` in the new file name.
+
+## 0.1.1
+
+- Add the eval case `file-branch`: a synthetic transcript goes in as a file and the graders check the topics file for planted facts, paragraph refs and a mind map.
+- Source-neutral skill: everything specific to podprose.org moves to `references/source-podprose.md`, used by default. A transcript file or a source the user names replaces it.
+- `references/page-format.md` splits into `source-podprose.md` and the source-neutral `transcript-format.md`.
+- The output file is `<episode-slug>-topics.md`, not `notes.md`. The work folder is `./podcast_topics/<episode-slug>/`.
+- SKILL.md shrinks to 9 steps with a checkable done condition each. Page format, topics format and the long-episode path move to `references/`.
+- The skill is agent-neutral: it names no tool.
+
+## 0.1.0
+
+- First release.
+- Finds an episode on podprose.org from an approximate name and lists candidates with guests, release date and length.
+- Downloads the chosen transcript and converts it to Markdown with paragraph refs.
+- Extracts an outline, mind map, key terms, quotes, contrarian takes and next steps, section by section, with resume and a final selection pass for long episodes.

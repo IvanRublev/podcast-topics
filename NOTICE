@@ -1,0 +1,7 @@
+podcast-topics
+Copyright (c) 2026 Ivan Rublev (https://ivanrublev.com)
+
+The two-pass extraction design (an outline and mind map per part, then a
+separate pass for quotes, contrarian takes and actions) and the shape of the
+prompts are adapted from the podcast-to-notes skill:
+https://github.com/sheldum03/podcast-to-notes-skill

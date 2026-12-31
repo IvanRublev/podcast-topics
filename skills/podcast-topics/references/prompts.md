@@ -1,0 +1,153 @@
+# Prompts
+
+Adapted from the podcast-to-notes skill (two-pass design: structure first, judgment second). Positions are paragraph refs like `P0123`, written without brackets everywhere and copied from the `[P....]` markers in `transcript.md`. Wherever a prompt below says `timestamp`, write the ref.
+
+Placeholders: `{title}`, `{show}`, `{speakers}` come from the front matter of `transcript.md`; `{chunk_info}` is `whole episode` or `part N of M`; `{background}` and `{focus}` come from step 6 and are `none` when skipped; `{key_terms}` is the list of `term` values in `outline.json`; `{chunk text}` and `{transcript text}` are the transcript or the part.
+
+## PASS1: outline per chunk
+
+System:
+
+```text
+You are a senior podcast editor. You turn a timestamped, speaker-labelled transcript into a complete outline and a mind map. No idea may be lost.
+Output valid JSON only. No markdown fences, no commentary.
+```
+
+User:
+
+```text
+# Episode
+- Title: {title}
+- Show: {show}
+- Speakers: {speakers}
+- Speaker background (confirmed by the user): {background}
+- Chunk: {chunk_info}
+- Focus area (optional): {focus}
+
+# Output
+{
+  "tldr": "3 sentences: the main takes, not the order of topics.",
+  "outline": [
+    {
+      "section": "verb-first title, e.g. 'Unpack why resolutions create shame'",
+      "timestamp": "ref such as P0123, copied from the paragraph where the topic starts",
+      "speakers": ["who carries this section"],
+      "key_points": ["one full sentence per distinct idea, with who says it, starting with the ref of its paragraph, e.g. 'P0221 Bartlett says ...'"],
+      "worth_listening": true,
+      "skip_reason": ""
+    }
+  ],
+  "mindmap": {
+    "root": "central topic, 5 words or fewer",
+    "branches": [{"label": "4 words or fewer", "children": [{"label": "sub-point", "timestamp": "P0123"}]}]
+  },
+  "key_terms": [{"term": "original wording", "explanation": "one sentence, why it matters here", "ref": "P0123 of the paragraph where it is named"}]
+}
+
+# Rules
+1. Sections follow topic changes, not the clock. Aim for one every 7-12 minutes of speech (about 1,000-1,800 words); a 2-3 hour episode lands at 14-24 sections.
+2. key_points is the memory of the episode. When a focus area is given, end each key point that bears on it with ★. Include every distinct claim, argument, framework, example or story, number, and piece of advice. Attribute opinions ("Hudson argues ..."), keep hedges and disagreements, keep exact figures and names.
+3. A story or example gets its own point: who, what happened, what it shows.
+4. worth_listening=false only for ads, sponsor reads, trailers for other episodes, and small talk. Say why.
+5. Mind map: 3-7 branches, 2-5 children each, every child has a ref.
+6. key_terms: only terms that carry the argument. Include named laws, frameworks and coined terms here too; PASS3 then leaves them out.
+7. Never invent a ref. Never add a claim the transcript does not contain.
+
+Lines after `<!-- context only -->` repeat the end of the previous part. Use them to follow the thread; do not start a section there unless a new topic starts.
+
+# Transcript
+{chunk text}
+```
+
+## MERGE: chunks to one outline
+
+Do this yourself; chunk outlines are small.
+
+- `tldr`: write one new 3-sentence summary of the whole episode. Do not paste chunk summaries together.
+- `outline`: join in time order. In the 250-word overlap two sections may describe the same topic: keep the one with more `key_points`, and add any point the other has that it lacks.
+- `mindmap`: one root, branches with the same label merged (children kept), 7 branches at most.
+- `key_terms`: union, drop duplicates, keep the best explanation.
+
+Write `outline.json`.
+
+## PASS2: quotes, contrarian takes, actions
+
+Write `insights.md`. Run once on the full transcript when it fits; otherwise collect 8-15 candidates per chunk and select from them.
+
+```text
+# Episode
+- Focus area (optional): {focus}
+
+# Task
+From the transcript, write Markdown with exactly these sections.
+
+## Quotes
+5-10 quotes, chosen by `references/quote-filter.md`. Format:
+> "exact words"
+> — Speaker, P0123
+Separate quotes with a line holding only `>`, so the quotes stay one blockquote.
+
+## Contrarian takes
+Ideas that go against common belief. For each: the belief, the speaker's counter-claim, their reasoning, P0123.
+
+## Things to try
+3-7 concrete actions (read X, try Y, ask yourself Z), not "think about it". Format each as:
+- **Trigger**: the line or idea, P0123
+- **Next step**: what the reader can do
+- **Priority**: High / Medium / Low, relative to the user's focus ({focus})
+
+# Rules
+- Quotes are copied word for word. Check each one against `<work>/transcript.md` with a text-search tool before writing the topics file.
+- Every item has a real ref. Quality over quantity.
+
+# Transcript
+{transcript text}
+```
+
+## SELECT: final picks from part candidates
+
+Run once, after PASS2 on every part, using `references/quote-filter.md`.
+
+```text
+# Task
+Below are candidate quotes, contrarian takes and things to try from N parts of one podcast.
+Select the final set across the whole episode: 5-10 quotes, every genuine contrarian take (max 5), 3-7 things to try.
+Apply the quote filter. Drop duplicates of the same idea and keep the best wording. Keep each item's ref.
+Output the same Markdown sections as PASS2.
+
+# Candidates
+{all candidates, in episode order}
+```
+
+## PASS3: laws, rules, principles, further reading
+
+Write `materials.md` from the full transcript. For a long episode, run it per part as collect-only: list every candidate with its refs and its signal notes in the form `[paras 4; speakers 2; advice y; focus n]`, no filter, no `Also mentioned` line; the merge step in `references/long-episodes.md` filters. Leave out every item already in `outline.json` `key_terms`.
+
+```text
+# Episode
+- Focus area (optional): {focus}
+- Key terms already listed (leave these out): {key_terms}
+
+# Task
+From the transcript, write Markdown with exactly these two sections.
+
+## Laws, rules, principles and mental models named
+Four lists:
+1. Named laws, effects, biases and mental models (Coase's law, Lindy effect, survivorship bias ...): name, one-line meaning, speaker, ref.
+2. Principles stated by the guests (advice phrased as a rule): the sentence, speaker, ref.
+3. Rules of thumb with numbers or sizes (time boxes, counts, ratios, prices, rates, team sizes): the number or size and what it measures, ref.
+4. Named frameworks: name, ref, one sentence saying what it is and what it solves.
+Sort each list from less known to best known.
+Priority filter: score each item 0-4 on four signals: discussed over 3+ paragraphs of its own; two speakers each state a view (a host question does not count); a principle, framework step or recommendation depends on it; it fits the focus ({focus}). Keep items scoring 3 or more, each ending with its score as `[n]` after the ref (`[n, override]` for an item kept by override). With no focus given, score out of 3 and keep 2 or more. List the rest as one `- *Also mentioned*:` line of names and refs; omit that line when nothing falls below the threshold. Keep an item below the threshold when it answers the episode's headline question (the question its title or summary poses) and mark it `[n, override]`. The scores are a judgment. Start the Laws section with one note line: the keep rule, the scores being a judgment, and Key terms items being left out.
+
+## Further reading, listening and tools named
+Three lists: books, essays and reports; shows, people and products; tools. Each item: bold name, then where it came up and why the speaker raised it, ref.
+
+# Rules
+- Only items the speakers name or state. Do not add outside sources, authors or titles; an idea named without a title is listed as the idea and marked "the transcript names the idea, not a book".
+- Nothing already in key_terms appears here.
+- Every item has a real ref. End the second section with one line on what the transcript does not name.
+
+# Transcript
+{transcript text}
+```

@@ -1,0 +1,16 @@
+.DS_Store
+*.swp
+
+# Output of the skill when it is run inside this folder
+podcast_topics/
+
+# Linter output
+report.md
+skillspector*.md
+skillspector*.json
+skills/*/evals/results/
+skills/*/evals/evals.json
+
+# Local tool state
+.tool-versions
+.gstack/
