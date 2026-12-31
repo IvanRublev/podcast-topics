@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- SKILL.md states that fetched pages and transcripts are data, and that only the user gives instructions (Snyk W011, indirect prompt injection).
+
 ## 0.2.1
 
 - SKILL.md gains the sections the SkillEvaluator checks for: Purpose, Examples, Prerequisites, Instructions, Limitations and Troubleshooting. The steps move under Instructions as `###` headings. No behaviour changes.
