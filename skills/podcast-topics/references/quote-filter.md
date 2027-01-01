@@ -1,6 +1,6 @@
 # Quote filter
 
-Use when writing quotes (PASS2) and when selecting among candidates (SELECT).
+Use when writing quotes (PASS2) and when selecting among candidates (SELECT2).
 
 A quote qualifies only if it meets at least two of:
 

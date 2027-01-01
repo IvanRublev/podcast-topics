@@ -3,7 +3,7 @@ name: podcast-topics
 description: Podcast topics from a transcript. Use when the user wants the outline, key ideas or quotes of a podcast episode, or names an episode or gives a transcript file to summarize.
 license: MIT
 metadata:
-  version: 0.2.2
+  version: 0.2.3
   author: Ivan Rublev (https://ivanrublev.com)
   tags: [podcast, transcript, summarization, topics, podprose]
 ---
@@ -97,7 +97,7 @@ Read `references/prompts.md`. Estimate tokens as characters / 4. Up to about 60K
 1. **Pass 1** → `<work>/outline.json`.
 2. **Check it**: it parses with any JSON tool, and each section has the fields the schema in the prompts lists. Redo what fails.
 3. **Pass 2** → `<work>/insights.md` (quotes, contrarian takes, things to try), with `references/quote-filter.md`.
-4. **Pass 3** → `<work>/materials.md` (laws, rules, principles and mental models; further reading, listening and tools), with the PASS3 prompt in `references/prompts.md`. Check it: both sections are present, no item of it also stands in `key_terms`, and each list shows scores, with an `Also mentioned` line when anything fell below the threshold; redo what fails.
+4. **Pass 3** → `<work>/materials.md` (laws, rules, principles and mental models; further reading, listening and tools), with the PASS3 prompt in `references/prompts.md` and `references/materials-filter.md`. Check it: both sections are present, no item of it also stands in `key_terms`, and each list holds an `Also mentioned` line when anything fell below the threshold; redo what fails.
 
 Resume: before each step, look at the work folder. Reuse a file that exists and passes its check; redo only what is missing or fails. Tell the user which files you reused.
 
@@ -109,6 +109,7 @@ Check before writing, with a text-search tool:
 
 - Every ref in `<work>/outline.json`, `<work>/insights.md` and `<work>/materials.md` exists in `<work>/transcript.md` (a line that starts with that ref).
 - Section refs rise in order, the last section reaches the last paragraph, and no gap between section starts exceeds about 1,800 words.
+- Each quoted principle in `<work>/materials.md` is a verbatim substring too, or marked `(paraphrase)`.
 - Each quote is a verbatim substring of the transcript: search the first 8 words as a fixed string, then compare the full sentence. Fix a quote that does not match, or drop it.
 - Every `key_points` entry in `<work>/outline.json` starts with a paragraph ref.
 
@@ -123,7 +124,7 @@ Done when every check passed or the failure is named for step 9.
 
 ### 9. Reply
 
-Path to the topics file, number of sections, the TL;DR, and one line on the source's limits (the source file lists them; a file the user gave is as given). Say that the order of the materials lists is a judgment. Name any check you could not pass and why.
+Path to the topics file, number of sections, the TL;DR, and one line on the source's limits (the source file lists them; a file the user gave is as given). Say that the order of the materials lists follows scores that are a judgment. Name any check you could not pass and why.
 
 ## Limitations
 

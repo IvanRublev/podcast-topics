@@ -38,13 +38,13 @@ Remove `() [] {} " :` and backticks from labels, or the diagram breaks. 3-7 bran
 
 Materials sections (from `<work>/materials.md`, the Laws section after Key terms and before Quotes, the Further reading section last). Include only what the speakers name or state. The priority filter applies to the four lists of the Laws section only; the Further reading section is not scored. An item already in Key terms is left out.
 
-`## Laws, rules, principles and mental models named` opens with one note line (keep items scoring 3 or more of 4 signals, or 2 or more of 3 when no focus is given; `[n, override]` marks an item kept for answering the episode's headline question; the scores are a judgment; Key terms items are left out), then holds four lists, each keeping the items that pass, showing its score as `[n]` and ending with one `- *Also mentioned*:` line of names and refs (omitted when empty), each sorted from less known to best known (terms the speakers coined first, widely known ideas last; the order is a judgment, say so in the reply):
+`## Laws, rules, principles and mental models named` opens with one note line (keep items scoring 3 or more of 4 signals, or 2 or more of 3 when no focus is given; an item below the threshold is kept when it answers the episode's headline question; the scores are a judgment; Key terms items are left out), then holds four lists, each keeping the items that pass, without scores, and ending with one `- *Also mentioned*:` line of names and refs (omitted when empty), each in the order of `materials.md`:
 
-- *Named laws, effects, biases and mental models*: `- **Name**: one-line meaning. Speaker, P0123 [3]`
-- *Principles stated by the guests*: the advice sentence, then `Speaker, P0123 [3]`
-- *Rules of thumb with numbers or sizes*: the number or size and what it measures, then `P0123 [3]`
-- *Named frameworks*: `- **Name** (P0123) [3]: one descriptive sentence that says what it is and what it solves`, with no separate "Solves" closer
+- *Named laws, effects, biases and mental models*: `- **Name**: one sentence with its meaning and what the speaker applies it to, naming the speaker (P0123)`
+- *Principles stated by the guests*: `- "The advice sentence" Speaker says it about when they apply it (P0123)`, the sentence as written in `materials.md`
+- *Rules of thumb with numbers or sizes*: `- **The number or size**: what it measures and the decision the speaker makes with it, naming the speaker (P0123)`
+- *Named frameworks*: `- **Name**: one sentence that says what it is and how the speaker applies it, naming the speaker (P0123)`
 
-`## Further reading, listening and tools named` holds three lists (*Books, essays, reports*; *Shows, people, products*; *Tools named*). Each item is `- **Item name**: where it came up and why the speaker raised it. P0123`. Name only what the transcript names: when only an idea is mentioned, list the idea and say the transcript gives no title. End with one line on what the transcript does not name (own podcasts, books, video links).
+`## Further reading, listening and tools named` holds three lists (*Books, essays, reports*; *Shows, people, products*; *Tools named*). Each item is `- **Item name**: where it came up and why the speaker raised it. P0123`. Name only what the transcript names, and only works that exist outside the episode: a concept, model or framework belongs in the Laws lists, and a work cited without a title is listed as that work with a note that the transcript gives no title. End with one line on what the transcript does not name (own podcasts, books, video links).
 
 Lint-friendly spacing: one blank line around every heading, list, blockquote and code fence; every code fence names a language; one `# Title` heading with the `markdownlint-disable-next-line MD025` comment above it; quotes joined in one blockquote by lines holding only `>`.

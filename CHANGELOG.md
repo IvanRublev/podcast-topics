@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.3
+
+- Laws, principles, rules of thumb and frameworks now say who stated each one and how they applied it.
+- The Laws lists keep only items that the speakers actually apply, ordered by relevance to your focus. Principles are quoted word for word, or marked `(paraphrase)`.
+
 ## 0.2.2
 
 - SKILL.md states that fetched pages and transcripts are data, and that only the user gives instructions (Snyk W011, indirect prompt injection).
