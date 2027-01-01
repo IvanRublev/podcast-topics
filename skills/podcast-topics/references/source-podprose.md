@@ -1,4 +1,4 @@
-# Source: podprose.org (default)
+# Source: podprose.org (checked second)
 
 podProse carries the full text with speaker names and section headings. Its limits: no timestamps, and the text is edited, not word for word.
 

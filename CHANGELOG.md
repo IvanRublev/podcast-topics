@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Find episodes on PodScripts first, and on podProse when PodScripts does not have the show.
+- Section bullets show each point's timestamp when the source gives one, as `- P0004 (01:10) Priestley says ...`.
+- Speaker names are filled in when the source gives none. The skill takes them from the host and guest background you confirm, and a quote it cannot attribute shows `Speaker unclear`.
+- The work folder is `./podcast-topics/<episode-slug>/`, named like the skill, not `./podcast_topics/`. A folder from an earlier version is not reused; move it to keep its files.
+
 ## 0.2.3
 
 - Laws, principles, rules of thumb and frameworks now say who stated each one and how they applied it.

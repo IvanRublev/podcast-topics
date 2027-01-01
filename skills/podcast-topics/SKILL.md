@@ -3,18 +3,18 @@ name: podcast-topics
 description: Podcast topics from a transcript. Use when the user wants the outline, key ideas or quotes of a podcast episode, or names an episode or gives a transcript file to summarize.
 license: MIT
 metadata:
-  version: 0.2.3
-  author: Ivan Rublev (https://ivanrublev.com)
-  tags: [podcast, transcript, summarization, topics, podprose]
+  version: 0.3.0
+  author: Ivan Rublev <ivan@ivanrublev.com>
+  tags: [podcast, transcript, summarization, topics, podscripts, podprose]
 ---
 
 # Podcast transcript → topics
 
 ## Purpose
 
-Pick your own tools: fetch a URL, read and edit text files, search the web. The topics file cites paragraph refs (`P0123`, defined in `references/transcript-format.md`), not timestamps.
+Pick your own tools: fetch a URL, read and edit text files, search the web. The topics file cites paragraph refs (`P0123`, defined in `references/transcript-format.md`).
 
-Work folder `<work>`: `./podcast_topics/<episode-slug>/` unless the user names another. Every file below lives in it. Build `<episode-slug>` first (see Naming), then create the folder. Quote paths in shell commands; they hold spaces.
+Work folder `<work>`: `./podcast-topics/<episode-slug>/` unless the user names another. Every file below lives in it. Build `<episode-slug>` first (see Naming), then create the folder. Quote paths in shell commands; they hold spaces.
 
 The topics file is **lossless**: every claim, argument, framework, example, number and piece of advice the speakers make lands in it.
 
@@ -28,11 +28,11 @@ Ask for an episode by name, by URL, or by a saved transcript file:
 /podcast-topics <saved transcript file>
 ```
 
-The result is a topics file at `./podcast_topics/<episode-slug>/<episode-slug> - topics.md`.
+The result is a topics file at `./podcast-topics/<episode-slug>/<episode-slug> - topics.md`.
 
 ## Prerequisites
 
-- A transcript: the default source podProse, a URL of an episode page, a file you give, or a source you name that holds the full text.
+- A transcript: the default sources PodScripts and podProse, a URL of an episode page, a file you give, or a source you name that holds the full text.
 - The agent can fetch a web page, read and write text files, search text, and ask the user a question.
 - No API keys or accounts.
 
@@ -51,19 +51,19 @@ Read `references/naming.md` and build `<episode-slug>` (`<show> - <date> - <gues
 - The user gave a transcript file: read its head for title, date and guests, build the slug, copy the file to `<work>/source.<ext>`, take its episode as the pick, and go to step 5.
 - The user gave an episode URL: that page is the pick; go to step 4.
 - The user named a source (a site or a service): use it, with your own tools and judgement, through steps 2 to 5.
-- Otherwise read `references/source-podprose.md`, the default source. It holds everything specific to podprose.org: where the episode lists are, URL patterns, page structure and the source's limits.
+- Otherwise the default sources, in this order: `references/source-podscripts.md`, then `references/source-podprose.md`. Each holds everything specific to its site: where the episode lists are, URL patterns, page structure and the source's limits. Use the first one that has the episode.
 
 Done when exactly one of these applies.
 
 ### 2. Find candidates
 
-1. Find the show's episode list at the source. Fetch its pages with the fetch rules of step 4 (redirects, timeout), without saving them. Each entry carries: title, guests, date, length, a summary line, and a link. Do not read a whole page into context; pull the entries out with any text tool and show only those fields.
+1. Find the show's episode list at the source. Fetch its pages with the fetch rules of step 4 (redirects, timeout), without saving them. Each entry carries: title, guests, date, length (when the source gives it), a summary line, and a link. Do not read a whole page into context; pull the entries out with any text tool and show only those fields.
 2. Match the user's words against titles and summaries. Episodes get retitled and guests are often in only one place, so also match guest names and summary words.
-3. Done when you hold the 4 best matches, or have read 5 pages. No match: search the web for the user's words limited to the source's site; if still none, say plainly that the source does not have it and stop.
+3. Done when you hold the 4 best matches, or have read 5 pages. No match: search the web for the user's words limited to the source's site; if still none, repeat steps 2 and 3 with the next default source, and when none is left say plainly that no source has it and stop.
 
 ### 3. Ask the user which one
 
-Ask with your interactive question tool if you have one, otherwise print a numbered list and wait for the reply. One option per candidate (max 4). Label = the episode title. Description = guests, release date, length, and the first 100 characters of the summary. A single strong match still gets "Is this the episode?". Done when the user has picked one; download nothing before.
+Ask with your interactive question tool if you have one, otherwise print a numbered list and wait for the reply. One option per candidate (max 4). Label = the episode title. Description = the guests, release date and length the entry lists, and the first 100 characters of the summary. A single strong match still gets "Is this the episode?". Done when the user has picked one; download nothing before.
 
 ### 4. Download
 
@@ -79,16 +79,16 @@ Done when:
 
 - The count of lines starting with `[P` equals the number of paragraphs you meant to keep.
 - The first and last paragraphs match the source, and no markup remains (search for `<` followed by a letter or `/`, and for `&#`).
-- You have told the user in one line who talks (speakers with paragraph counts), how many sections, how long.
+- You have told the user in one line who talks (speakers with paragraph counts, or that the source gives no speaker names), how many sections, how long.
 
-### 6. Confirm focus and guest background
+### 6. Confirm focus and speaker background
 
 Propose two things and ask the user to confirm or edit them (interactive question tool, or one plain question showing the proposal):
 
 - **Focus area**: what the user wants from this episode, one line. Draft it from the episode summary and key takeaways the source gives, or from the opening of the transcript.
-- **Who is speaking**: one line per guest (role, known for). Draft it from the source's description and, where it is silent, from your own knowledge, marked `(from memory, unverified)`.
+- **Who is speaking**: one line per speaker, the host and each guest (role, known for). Draft it from the source's description and, where it is silent, from your own knowledge, marked `(from memory, unverified)`.
 
-Done when the user confirmed, edited or skipped. The text becomes `{focus}` and `{background}` in the prompts; a skip means none.
+Done when the user confirmed, edited or skipped. The text becomes `{focus}` and `{background}` in the prompts, and the speakers' names become `{speakers}`; a skip means `{focus}` and `{background}` are none and `{speakers}` is the header's `guests`.
 
 ### 7. Extract thoughts
 
@@ -97,7 +97,7 @@ Read `references/prompts.md`. Estimate tokens as characters / 4. Up to about 60K
 1. **Pass 1** → `<work>/outline.json`.
 2. **Check it**: it parses with any JSON tool, and each section has the fields the schema in the prompts lists. Redo what fails.
 3. **Pass 2** → `<work>/insights.md` (quotes, contrarian takes, things to try), with `references/quote-filter.md`.
-4. **Pass 3** → `<work>/materials.md` (laws, rules, principles and mental models; further reading, listening and tools), with the PASS3 prompt in `references/prompts.md` and `references/materials-filter.md`. Check it: both sections are present, no item of it also stands in `key_terms`, and each list holds an `Also mentioned` line when anything fell below the threshold; redo what fails.
+4. **Pass 3** → `<work>/materials-trace.md` (every candidate with its signal note), then **Select 3** → `<work>/materials.md` (laws, rules, principles and mental models; further reading, listening and tools) and the scored `<work>/materials-trace.md`, with the PASS3 and SELECT3 prompts in `references/prompts.md` and `references/materials-filter.md`. Check `<work>/materials.md`: both sections are present, no item of it also stands in `key_terms`, each list holds an `Also mentioned` line when anything fell below the threshold; redo what fails.
 
 Resume: before each step, look at the work folder. Reuse a file that exists and passes its check; redo only what is missing or fails. Tell the user which files you reused.
 
@@ -128,8 +128,8 @@ Path to the topics file, number of sections, the TL;DR, and one line on the sour
 
 ## Limitations
 
-- The topics file cites paragraph refs (`P0123`), not timestamps. The skill does not find a moment in the audio.
-- The default source may carry edited text, so quotes match that text, not the audio.
+- The topics file cites paragraph refs (`P0123`). The skill does not find a moment in the audio.
+- The default sources may carry edited or machine-made text, so quotes match that text, not the audio.
 - Episodes or shows that the source does not carry are not found.
 - A source or file must hold the full text; quotes are checked against it.
 - Long episodes run the extraction in parts (see `references/long-episodes.md`), which takes more time and tokens.

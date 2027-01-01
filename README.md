@@ -3,7 +3,7 @@
 <h1>🎙️ podcast-topics</h1>
 
 <p>
-  An agent skill that turns a long podcast episode into a structured Markdown topics file from its published transcript, by default on <a href="https://podprose.org">podProse</a>.
+  An agent skill that turns a long podcast episode into a structured Markdown topics file from its published transcript, by default from <a href="https://podscripts.co">PodScripts</a>, then <a href="https://podprose.org">podProse</a>.
 </p>
 
 <p>
@@ -41,10 +41,10 @@ Ask your agent to use the podcast-topics skill as shown below:
 
 What happens next:
 
-1. The skill lists matching episodes with guests, release date and length, by default from [podProse](https://podprose.org). You pick one.
+1. The skill lists matching episodes with the guests, release date and length the source lists, by default from [PodScripts](https://podscripts.co), and from [podProse](https://podprose.org) when PodScripts does not have the show. You pick one.
 2. It downloads the transcript and converts it to Markdown with a number on each paragraph (`P0123`).
-3. It proposes a focus and guest background for you to confirm or edit.
-4. It extracts the topics part by part, checks every quote against the transcript, and writes `<episode-slug> - topics.md` in `./podcast_topics/<episode-slug>/`.
+3. It proposes a focus and the speakers' background (the host and each guest) for you to confirm or edit.
+4. It extracts the topics part by part, checks every quote against the transcript, and writes `<episode-slug> - topics.md` in `./podcast-topics/<episode-slug>/`.
 
 
 You can start the skill in several ways:
@@ -57,8 +57,8 @@ You can start the skill in several ways:
 
 ## Limits
 
-- The topics file points to paragraph numbers, not timestamps. The skill is not designed for finding topics in the audio but to extract and summarize what was discussed.
-- The default source, podProse, may carry edited text, not a word-for-word copy. Quotes match that text, not the audio. Shows or episodes podProse does not carry are not found.
+- The topics file points to paragraph numbers. Section bullets also show timestamps when the source gives them (PodScripts does, podProse does not). The skill is not designed for finding topics in the audio but to extract and summarize what was discussed.
+- The default sources may not be word for word: podProse carries edited text, and PodScripts carries speech-to-text with no speaker names, which the skill infers from the guest background you confirm. Quotes match that text, not the audio. Shows or episodes neither source carries are not found.
 - A source you name or a file you give must hold the full text. Quotes are checked against that text.
 
 ## Quality checks

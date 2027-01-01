@@ -1,15 +1,15 @@
 # Prompts
 
-Adapted from the podcast-to-notes skill (two-pass design: structure first, judgment second). Positions are paragraph refs like `P0123`, written without brackets everywhere and copied from the `[P....]` markers in `transcript.md`. Wherever a prompt below says `timestamp`, write the ref.
+Adapted from the podcast-to-notes skill (two-pass design: structure first, judgment second). Positions are paragraph refs like `P0123`, written without brackets everywhere and copied from the `[P....]` markers in `transcript.md`.
 
-Placeholders: `{title}`, `{show}`, `{speakers}` come from the front matter of `transcript.md`; `{chunk_info}` is `whole episode` or `part N of M`; `{background}` and `{focus}` come from step 6 and are `none` when skipped; `{key_terms}` is the list of `term` values in `outline.json`; `{chunk text}` and `{transcript text}` are the transcript or the part.
+Placeholders: `{title}`, `{show}` come from the front matter of `transcript.md`; `{speakers}` is the host and guests the user confirmed in step 6; `{chunk_info}` is `whole episode` or `part N of M`; `{background}` and `{focus}` come from step 6 and are `none` when skipped; `{key_terms}` is the list of `term` values in `outline.json`; `{chunk text}` and `{transcript text}` are the transcript or the part.
 
 ## PASS1: outline per chunk
 
 System:
 
 ```text
-You are a senior podcast editor. You turn a timestamped, speaker-labelled transcript into a complete outline and a mind map. No idea may be lost.
+You are a senior podcast editor. You turn a paragraph-numbered transcript into a complete outline and a mind map. No idea may be lost.
 Output valid JSON only. No markdown fences, no commentary.
 ```
 
@@ -30,16 +30,16 @@ User:
   "outline": [
     {
       "section": "verb-first title, e.g. 'Unpack why resolutions create shame'",
-      "timestamp": "ref such as P0123, copied from the paragraph where the topic starts",
+      "paragraph_ref": "ref such as P0123, copied from the paragraph where the topic starts",
       "speakers": ["who carries this section"],
-      "key_points": ["one full sentence per distinct idea, with who says it, starting with the ref of its paragraph, e.g. 'P0221 Bartlett says ...'"],
+      "key_points": ["one full sentence per distinct idea, with who says it, starting with the ref of its paragraph and, when that paragraph line shows a timestamp, the timestamp in parentheses, e.g. 'P0221 Bartlett says ...' or 'P0221 (01:10) Bartlett says ...'"],
       "worth_listening": true,
       "skip_reason": ""
     }
   ],
   "mindmap": {
     "root": "central topic, 5 words or fewer",
-    "branches": [{"label": "4 words or fewer", "children": [{"label": "sub-point", "timestamp": "P0123"}]}]
+    "branches": [{"label": "4 words or fewer", "children": [{"label": "sub-point", "paragraph_ref": "P0123"}]}]
   },
   "key_terms": [{"term": "original wording", "explanation": "one sentence, why it matters here", "ref": "P0123 of the paragraph where it is named"}]
 }
@@ -52,6 +52,7 @@ User:
 5. Mind map: 3-7 branches, 2-5 children each, every child has a ref.
 6. key_terms: only terms that carry the argument. Include named laws, frameworks and coined terms here too; PASS3 then leaves them out.
 7. Never invent a ref. Never add a claim the transcript does not contain.
+8. When the paragraphs carry no speaker names, attribute by context from the confirmed background: the host asks and the guest answers; a host question that names a guest attributes the answers after it; a guest's own description of their work points to them. Without such a cue write "the guest" or "the host".
 
 Lines after `<!-- context only -->` repeat the end of the previous part. Use them to follow the thread; do not start a section there unless a new topic starts.
 
@@ -96,9 +97,12 @@ Ideas that go against common belief. For each: the belief, the speaker's counter
 - **Next step**: what the reader can do
 - **Priority**: High / Medium / Low, relative to the user's focus ({focus})
 
+Put a blank line between one item's three lines and the next item's.
+
 # Rules
 - Quotes are copied word for word. Check each one against `<work>/transcript.md` with a text-search tool before writing the topics file.
 - Every item has a real ref. Quality over quantity.
+- A quote's speaker follows the attribution rule of PASS1; without a cue write `Speaker unclear`.
 
 # Transcript
 {transcript text}
@@ -119,9 +123,9 @@ Output the same Markdown sections as PASS2.
 {all candidates, in episode order}
 ```
 
-## PASS3: laws, rules, principles, further reading
+## PASS3: collect laws, rules, principles, further reading
 
-Write `materials.md` from the full transcript. For a long episode, run it per part as collect-only: list every candidate with its refs and its signal notes in the form `[paras 4; speakers 2; advice y; focus n]`, no filter, no `Also mentioned` line; SELECT3 filters. Leave out every item already in `outline.json` `key_terms`.
+Write `materials-trace.md` from the full transcript; for a long episode run it per part and write `materials-trace_NN.md`. It lists every candidate with its refs and its signal note, with no filter and no sort; SELECT3 filters, sorts and writes `materials.md`. Leave out every item already in `outline.json` `key_terms`.
 
 ```text
 # Episode
@@ -133,18 +137,17 @@ From the transcript, write Markdown with exactly these two sections.
 
 ## Laws, rules, principles and mental models named
 Four lists:
-1. Named laws, effects, biases and mental models (Coase's law, Lindy effect, survivorship bias ...): the name, then one sentence with its meaning and what the speaker applies it to, naming the speaker, then the ref.
+1. Named laws, effects, biases and mental models (Coase's law, Lindy effect, survivorship bias ...): the name, then its definition, then after a semicolon how the speaker applies it, naming the speaker, then the ref.
 2. Principles stated by the guests (advice phrased as a rule): the sentence, then one sentence saying when the speaker applies it, naming the speaker, then the ref.
 3. Rules of thumb with numbers or sizes (time boxes, counts, ratios, prices, rates, team sizes): the number or size, then one sentence with what it measures and the decision the speaker makes with it, naming the speaker, then the ref.
 4. Named frameworks: the name, then one sentence saying what it is and how the speaker applies it, naming the speaker, then the ref.
-Sort each list by score, highest first, then by the first ref, lowest first (order of appearance).
-Priority filter: an item that fails `references/materials-filter.md` is left out. Score each item that passes 0-4 on four signals: discussed over 3+ paragraphs of its own; two speakers each state a view (a host question does not count); a principle, framework step or recommendation depends on it; it fits the focus ({focus}). Keep items scoring 3 or more. The score sorts the list and is not written in the output. With no focus given, score out of 3 and keep 2 or more. List the passing items below the threshold as one `- *Also mentioned*:` line of names and refs; omit that line when nothing falls below the threshold. Keep an item below the threshold when it answers the episode's headline question (the question its title or summary poses). The scores are a judgment. Start the Laws section with one note line: the keep rule, the scores being a judgment, and Key terms items being left out.
+After its ref, every item of these four lists carries its signal note `[paras 4; speakers 2; advice y; focus n]`: paras = the paragraphs that discuss it on their own; speakers = how many speakers each state a view (a host question does not count); advice = y when a principle, framework step or recommendation depends on it; focus = y when it fits the focus ({focus}).
 
 ## Further reading, listening and tools named
-Three lists: books, essays and reports; shows, people and products; tools. Each item: bold name, then where it came up and why the speaker raised it, ref.
+Three lists: books, essays and reports; shows, people and products; tools. Each item: bold name, then where it came up and why the speaker raised it, ref. No signal note.
 
 # Rules
-- A principle's sentence is copied word for word and put in quotation marks; a shortened or reworded one is marked `(paraphrase)`. Check each quoted principle against `<work>/transcript.md` with a text-search tool before writing the topics file.
+- A principle's sentence is copied word for word and put in quotation marks; a shortened or reworded one is marked `(paraphrase)`. Check each quoted principle against `<work>/transcript.md` with a text-search tool before writing the file.
 - An item whose speaker gives no application stays as its meaning alone.
 - Only items the speakers name or state. Do not add outside sources, authors or titles.
 - Each item has one home, in this order: Key terms, the four Laws lists, Further reading. Further reading holds only works that exist outside the episode: books, essays, reports, shows, people, products and tools. A concept, effect, model or framework a speaker names belongs in the Laws lists, even when it comes from the speaker's own book; the book goes to Further reading only when the transcript names it. A work cited without a title ("a study", "a book I read") is listed as that work and marked "the transcript names the work, not its title".
@@ -155,9 +158,9 @@ Three lists: books, essays and reports; shows, people and products; tools. Each 
 {transcript text}
 ```
 
-## SELECT3: final picks from part candidates
+## SELECT3: final picks from the candidates
 
-Run once, after PASS3 on every part, using `references/materials-filter.md`.
+Run once, on every episode, after PASS3 on the whole transcript or on every part, using `references/materials-filter.md`. It writes `materials.md` and `materials-trace.md`.
 
 ```text
 # Episode
@@ -165,10 +168,14 @@ Run once, after PASS3 on every part, using `references/materials-filter.md`.
 - Key terms already listed (leave these out): {key_terms}
 
 # Task
-Below are candidate laws, principles, rules of thumb, frameworks and further-reading items from N parts of one podcast, with their signal notes.
-Merge duplicates of one item: add paragraph counts, union speakers, keep the best wording and every ref. Further-reading items are merged only, not scored.
-Apply the priority filter of PASS3 to the four Laws lists, with its keep rule and sort. Drop what Key terms already lists.
-Output the same Markdown sections as PASS3: the Laws note line, sorted lists, the `Also mentioned` lines and the closing line on what the transcript does not name.
+Below are candidate laws, principles, rules of thumb, frameworks and further-reading items of one podcast, with their signal notes; an episode run in parts has N parts.
+Merge duplicates of one item: add paragraph counts, union speakers, keep the best wording and every ref. Further-reading items are merged only, not scored. Drop what Key terms already lists.
+Priority filter: an item that fails `references/materials-filter.md` is left out. Score each item that passes 0-4, one point for each signal of its note: paras 3 or more; speakers 2 or more; advice y; focus y. Keep items scoring 3 or more. With no focus given, score out of 3 and keep 2 or more. Keep an item below the threshold when it answers the episode's headline question (the question its title or summary poses).
+Sort each list by score, highest first, then by the first ref, lowest first (order of appearance).
+
+Write two files.
+1. `materials.md`: the two sections of PASS3 with the kept items, each as in the candidates but without its signal note. Start the Laws section with one note line saying that the lists hold what the speakers discuss and apply, most relevant first, and that Key terms items are left out. End each of the four lists with one `- *Also mentioned*:` line of the names and refs of the passing items below the threshold; omit it when there are none. Close with one line on what the transcript does not name.
+2. `materials-trace.md`: every candidate item of the four Laws lists in the order of `materials.md`, then the ones left out, each as in the candidates plus its merged signal note, its score as `[score n]` and its verdict: kept, also mentioned, left out by the filter, or left out as in Key terms.
 
 # Candidates
 {all candidates, in episode order}

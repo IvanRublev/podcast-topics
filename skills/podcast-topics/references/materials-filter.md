@@ -1,6 +1,6 @@
 # Materials filter
 
-Use when scoring the four Laws lists in PASS3 and SELECT3. Further reading is not filtered.
+Use when scoring the four Laws lists in SELECT3. Further reading is not filtered.
 
 An item qualifies only if it meets at least two of:
 
